@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Obra - Leonardo & Isabela</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root { --primary: #2c3e50; --accent: #2980b9; --success: #27ae60; --danger: #c0392b; --warning: #f39c12; }
+        body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; padding-bottom: 90px; }
+        .header-app { background: var(--primary); color: white; padding: 1rem; border-radius: 0 0 15px 15px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .summary-card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: center; position: relative; }
+        .summary-card h3 { font-size: 1.1rem; margin: 5px 0 0 0; font-weight: bold; }
+        .summary-card small { font-size: 0.7rem; text-transform: uppercase; color: #7f8c8d; }
+        .task-item { background: white; border-left: 4px solid var(--warning); padding: 12px; margin-bottom: 8px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .task-item.late { border-left-color: var(--danger); }
+        .task-item.paid { border-left-color: var(--success); opacity: 0.6; }
+        .btn-check-task { width: 35px; height: 35px; border-radius: 50%; border: 1px solid #ddd; background: white; color: var(--success); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .floating-action { position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(41, 128, 185, 0.4); font-size: 24px; border: none; z-index: 1000; cursor: pointer; }
+        .nav-pills .nav-link { border-radius: 20px; padding: 6px 15px; font-size: 0.9rem; cursor: pointer; }
+        .transaction-item { background: white; border-bottom: 1px solid #eee; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .badge-etapa { font-size: 0.7rem; background: #eef2f7; color: #555; padding: 3px 8px; border-radius: 10px; }
+        .btn-config { background: rgba(255,255,255,0.1); border: none; color: white; border-radius: 50%; width: 40px; height: 40px; }
+    </style>
+</head>
+<body>
+
+    <div class="header-app">
+        <h5 class="m-0"><i class="bi bi-bricks"></i> Obra L&I</h5>
+        <button class="btn-config" data-bs-toggle="modal" data-bs-target="#modalConfig" title="Ajustar Orçamento"><i class="bi bi-gear"></i></button>
+    </div>
+
+    <div class="container">
+        <div class="d-flex justify-content-center mb-3">
+            <ul class="nav nav-pills" id="pills-tab" role="tablist">
+                <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#pills-resumo">Resumo</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pills-operacao">Lançamentos</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pills-financeiro">Financeiro</button></li>
+            </ul>
+        </div>
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="pills-resumo">
+                <select class="form-select form-select-sm mb-3 shadow-sm text-center fw-bold text-primary" id="filtroEtapa">
+                    <option value="todos" selected>Visão Geral (Todas as Etapas)</option>
+                    <option value="preliminares">Preliminares</option>
+                    <option value="fundacao">Fundação / Alicerce</option>
+                    <option value="estrutura">Estrutura / Alvenaria</option>
+                    <option value="telhado">Telhado</option>
+                    <option value="eletrica">Elétrica</option>
+                    <option value="hidraulica">Hidráulica</option>
+                    <option value="acabamento">Acabamento</option>
+                    <option value="pintura">Pintura</option>
+                    <option value="ferramentas">Ferramentas/Taxas</option>
+                </select>
+
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <small>Orçamento Total</small>
+                        <h3 class="text-primary" id="val-total">R$ 0,00</h3>
+                    </div>
+                    <div class="summary-card">
+                        <small>Valor Gasto</small>
+                        <h3 class="text-danger" id="val-gasto">R$ 0,00</h3>
+                    </div>
+                    <div class="summary-card">
+                        <small>Liberado (Caixa)</small>
+                        <h3 class="text-success" id="val-liberado">R$ 0,00</h3>
+                    </div>
+                    <div class="summary-card">
+                        <small>A Liberar</small>
+                        <h3 class="text-secondary" id="val-a-liberar">R$ 0,00</h3>
+                    </div>
+                </div>
+
+                <h6 class="text-muted ms-2 mt-4 mb-2"><i class="bi bi-exclamation-triangle"></i> Pendências & Pagamentos</h6>
+                <div id="lista-pendencias-resumo">
+                    <div class="text-center text-muted py-3 small">Carregando pendências...</div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="pills-operacao">
+                <div id="lista-gastos">
+                    <div class="text-center py-5 text-muted">Carregando gastos...</div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="pills-financeiro">
+                <div class="d-grid gap-2 mb-3">
+                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalContaFutura">
+                        <i class="bi bi-plus-circle"></i> Nova Conta / Negociação
+                    </button>
+                </div>
+                <h6 class="text-muted ms-2">Controle Caixa (Físico vs Financeiro)</h6>
+                <div class="card p-3 border-0 shadow-sm mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small>Evolução de Gasto (Realizado)</small>
+                        <small id="pct-concluido">0%</small>
+                    </div>
+                    <div class="progress" style="height: 15px;">
+                        <div id="barra-progresso" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <small class="text-muted mt-2 d-block text-center" style="font-size: 0.7rem;">Baseado no Orçamento Total cadastrado.</small>
+                </div>
+                
+                <h6 class="text-muted ms-2">Todas as Contas Futuras</h6>
+                <div id="lista-financeiro-completa">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="floating-action" data-bs-toggle="modal" data-bs-target="#modalGasto"><i class="bi bi-plus-lg"></i></button>
+
+    <div class="modal fade" id="modalGasto" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Novo Gasto Realizado</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-gasto">
+                        <div class="mb-3">
+                            <label class="form-label small">Descrição</label>
+                            <input type="text" id="gasto-desc" class="form-control" required placeholder="Ex: 10 sacos de cimento">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small">Valor (R$)</label>
+                                <input type="number" id="gasto-valor" step="0.01" class="form-control" required placeholder="0.00">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small">Data</label>
+                                <input type="date" id="gasto-data" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">Etapa</label>
+                            <select id="gasto-etapa" class="form-select">
+                                <option value="preliminares">Preliminares</option>
+                                <option value="fundacao">Fundação / Alicerce</option>
+                                <option value="estrutura">Estrutura / Alvenaria</option>
+                                <option value="telhado">Telhado</option>
+                                <option value="eletrica">Elétrica</option>
+                                <option value="hidraulica">Hidráulica</option>
+                                <option value="acabamento">Acabamento</option>
+                                <option value="pintura">Pintura</option>
+                                <option value="ferramentas">Ferramentas/Taxas</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">Fornecedor</label>
+                            <input type="text" id="gasto-fornecedor" class="form-control">
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Salvar Gasto</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalContaFutura" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Agendar / Negociar</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-futuro">
+                        <div class="mb-3">
+                            <label class="form-label small">Título</label>
+                            <input type="text" id="futuro-titulo" class="form-control" required placeholder="Ex: Parcela Porcelanato">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">Tipo</label>
+                            <select id="futuro-tipo" class="form-select">
+                                <option value="pendente">Conta a Pagar (Boleto/Fatura)</option>
+                                <option value="negociacao">Em Negociação (Orçamento)</option>
+                            </select>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small">Valor Previsto</label>
+                                <input type="number" id="futuro-valor" step="0.01" class="form-control" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small">Vencimento</label>
+                                <input type="date" id="futuro-data" class="form-control" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Salvar Agendamento</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalConfig" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">Configurações da Obra</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-config">
+                        <div class="mb-3">
+                            <label class="form-label">Orçamento Total da Obra (R$)</label>
+                            <input type="number" id="conf-total" class="form-control" placeholder="Ex: 500000">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Total Liberado pela Caixa até hoje (R$)</label>
+                            <input type="number" id="conf-liberado" class="form-control" placeholder="Ex: 100000">
+                        </div>
+                        <button type="submit" class="btn btn-dark w-100">Atualizar Valores</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // CONFIGURAÇÃO DO USUÁRIO
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJ781MmsOd7GMaYRxw9ihzNBqJE350Z-k",
+            authDomain: "obra---leonardo-e-isabela.firebaseapp.com",
+            projectId: "obra---leonardo-e-isabela",
+            storageBucket: "obra---leonardo-e-isabela.firebasestorage.app",
+            messagingSenderId: "373606310424",
+            appId: "1:373606310424:web:68a6ff9701ef471c61d96d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // VARIÁVEIS GLOBAIS
+        let orcamentoTotal = 0;
+        let valorLiberado = 0;
+        let listaGastos = [];
+        let listaPendencias = [];
+
+        // --- 1. FUNÇÕES AUXILIARES ---
+        const formatarMoeda = (valor) => {
+            return parseFloat(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        };
+
+        const dataAtual = () => {
+            const now = new Date();
+            return now.toISOString().split('T')[0];
+        };
+
+        // Preenche datas de hoje nos formulários
+        document.getElementById('gasto-data').value = dataAtual();
+        document.getElementById('futuro-data').value = dataAtual();
+
+        // --- 2. CONFIGURAÇÃO (ORÇAMENTO) ---
+        // Escuta mudanças nas configurações
+        onSnapshot(doc(db, "config", "geral"), (doc) => {
+            if (doc.exists()) {
+                const dados = doc.data();
+                orcamentoTotal = dados.orcamentoTotal || 0;
+                valorLiberado = dados.valorLiberado || 0;
+                
+                // Atualiza inputs do modal
+                document.getElementById('conf-total').value = orcamentoTotal;
+                document.getElementById('conf-liberado').value = valorLiberado;
+                
+                atualizarDashboard();
+            }
+        });
+
+        document.getElementById('form-config').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const novoTotal = parseFloat(document.getElementById('conf-total').value);
+            const novoLiberado = parseFloat(document.getElementById('conf-liberado').value);
+            
+            await setDoc(doc(db, "config", "geral"), {
+                orcamentoTotal: novoTotal,
+                valorLiberado: novoLiberado
+            });
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('modalConfig'));
+            modal.hide();
+        });
+
+        // --- 3. GASTOS (OPERAÇÃO) ---
+        // Adicionar Gasto
+        document.getElementById('form-gasto').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.disabled = true;
+            btn.textContent = "Salvando...";
+
+            try {
+                await addDoc(collection(db, "gastos"), {
+                    descricao: document.getElementById('gasto-desc').value,
+                    valor: parseFloat(document.getElementById('gasto-valor').value),
+                    data: document.getElementById('gasto-data').value,
+                    etapa: document.getElementById('gasto-etapa').value,
+                    fornecedor: document.getElementById('gasto-fornecedor').value,
+                    timestamp: new Date()
+                });
+                e.target.reset();
+                document.getElementById('gasto-data').value = dataAtual();
+                const modal = bootstrap.Modal.getInstance(document.getElementById('modalGasto'));
+                modal.hide();
+            } catch (error) {
+                alert("Erro ao salvar: " + error.message);
+            }
+            btn.disabled = false;
+            btn.textContent = "Salvar Gasto";
+        });
+
+        // Ler Gastos (Tempo Real)
+        const qGastos = query(collection(db, "gastos"), orderBy("data", "desc"));
+        onSnapshot(qGastos, (snapshot) => {
+            listaGastos = [];
+            const divLista = document.getElementById('lista-gastos');
+            divLista.innerHTML = "";
+
+            if (snapshot.empty) {
+                divLista.innerHTML = '<div class="text-center py-5 text-muted">Nenhum gasto registrado.</div>';
+            } else {
+                snapshot.forEach((doc) => {
+                    const gasto = { id: doc.id, ...doc.data() };
+                    listaGastos.push(gasto);
+                    
+                    // Renderiza na aba Operação
+                    const html = `
+                        <div class="transaction-item">
+                            <div>
+                                <div class="fw-bold text-capitalize">${gasto.descricao}</div>
+                                <small class="text-muted">${gasto.fornecedor || 'Sem fornecedor'} • ${new Date(gasto.data).toLocaleDateString('pt-BR')}</small>
+                                <div class="mt-1"><span class="badge-etapa text-uppercase">${gasto.etapa}</span></div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold text-dark">${formatarMoeda(gasto.valor)}</div>
+                                <button class="btn btn-sm text-danger border-0 p-0 mt-1" onclick="deletarGasto('${gasto.id}')"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </div>
+                    `;
+                    divLista.innerHTML += html;
+                });
+            }
+            atualizarDashboard();
+        });
+
+        // --- 4. FINANCEIRO (PENDÊNCIAS) ---
+        // Adicionar Conta Futura
+        document.getElementById('form-futuro').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await addDoc(collection(db, "pendencias"), {
+                    titulo: document.getElementById('futuro-titulo').value,
+                    tipo: document.getElementById('futuro-tipo').value, // pendente ou negociacao
+                    valor: parseFloat(document.getElementById('futuro-valor').value),
+                    vencimento: document.getElementById('futuro-data').value,
+                    status: 'aberto',
+                    timestamp: new Date()
+                });
+                e.target.reset();
+                const modal = bootstrap.Modal.getInstance(document.getElementById('modalContaFutura'));
+                modal.hide();
+            } catch (error) {
+                alert("Erro: " + error.message);
+            }
+        });
+
+        // Ler Pendências
+        const qPendencias = query(collection(db, "pendencias"), orderBy("vencimento", "asc"));
+        onSnapshot(qPendencias, (snapshot) => {
+            listaPendencias = [];
+            const divResumo = document.getElementById('lista-pendencias-resumo');
+            const divFin = document.getElementById('lista-financeiro-completa');
+            divResumo.innerHTML = "";
+            divFin.innerHTML = "";
+
+            snapshot.forEach((doc) => {
+                const item = { id: doc.id, ...doc.data() };
+                listaPendencias.push(item);
+                
+                if (item.status === 'aberto') {
+                    // Item HTML
+                    const htmlItem = `
+                        <div class="task-item ${item.tipo === 'pendente' ? 'late' : ''}">
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">${item.titulo}</div>
+                                <small class="${item.tipo === 'pendente' ? 'text-danger' : 'text-warning'}">
+                                    ${item.tipo === 'pendente' ? 'Vence: ' : 'Negociação: '} ${new Date(item.vencimento).toLocaleDateString('pt-BR')} • ${formatarMoeda(item.valor)}
+                                </small>
+                            </div>
+                            <button class="btn-check-task ms-2" id="btn-${item.id}"><i class="bi bi-check-lg"></i></button>
+                        </div>
+                    `;
+                    
+                    divResumo.innerHTML += htmlItem;
+                    divFin.innerHTML += htmlItem;
+                }
+            });
+
+            // Adiciona eventos aos botões de check criados dinamicamente
+            listaPendencias.filter(p => p.status === 'aberto').forEach(item => {
+                const btn = document.getElementById(`btn-${item.id}`);
+                if(btn) {
+                    btn.addEventListener('click', () => confirmarPagamento(item));
+                }
+            });
+
+            if (divResumo.innerHTML === "") divResumo.innerHTML = '<div class="text-center text-muted small py-2">Tudo em dia!</div>';
+        });
+
+        // --- 5. LÓGICA DE NEGÓCIO E DASHBOARD ---
+        
+        // Atualiza os Cards do Topo
+        window.atualizarDashboard = () => {
+            const filtro = document.getElementById('filtroEtapa').value;
+            
+            // Filtra gastos se necessário
+            const gastosFiltrados = filtro === 'todos' 
+                ? listaGastos 
+                : listaGastos.filter(g => g.etapa === filtro);
+
+            const totalGasto = gastosFiltrados.reduce((acc, curr) => acc + curr.valor, 0);
+
+            // Atualiza HTML
+            document.getElementById('val-total').innerText = formatarMoeda(orcamentoTotal);
+            document.getElementById('val-gasto').innerText = formatarMoeda(totalGasto);
+            document.getElementById('val-liberado').innerText = formatarMoeda(valorLiberado);
+            
+            // Lógica "A Liberar" (Caixa)
+            // A Liberar = (Orçamento Total - Liberado) - (Se quiser descontar o gasto, mas geralmente é só o saldo do banco)
+            // Vamos usar: A Liberar = Orçamento Total - Liberado (o que falta o banco pagar)
+            const aLiberar = orcamentoTotal - valorLiberado;
+            document.getElementById('val-a-liberar').innerText = formatarMoeda(aLiberar);
+
+            // Barra de Progresso Financeiro
+            if (orcamentoTotal > 0) {
+                const pct = (totalGasto / orcamentoTotal) * 100;
+                document.getElementById('barra-progresso').style.width = `${pct}%`;
+                document.getElementById('pct-concluido').innerText = `${pct.toFixed(1)}%`;
+            }
+        };
+
+        // Evento de Filtro
+        document.getElementById('filtroEtapa').addEventListener('change', atualizarDashboard);
+
+        // Função para dar Baixa e Transformar em Gasto
+        window.confirmarPagamento = async (item) => {
+            if (confirm(`Confirmar pagamento de "${item.titulo}"?\nIsso vai criar um registro automático em GASTOS.`)) {
+                
+                // 1. Marca como pago
+                await updateDoc(doc(db, "pendencias", item.id), { status: 'pago' });
+
+                // 2. Cria o gasto automaticamente
+                await addDoc(collection(db, "gastos"), {
+                    descricao: item.titulo + " (Pago)",
+                    valor: item.valor,
+                    data: dataAtual(), // Data do pagamento é hoje
+                    etapa: 'preliminares', // Cai em genérico, usuário pode editar depois se quiser
+                    fornecedor: 'Via Financeiro',
+                    timestamp: new Date()
+                });
+
+                alert("Conta paga e registrada nos gastos!");
+            }
+        };
+
+        // Função global para deletar (precisa estar no window por ser module)
+        window.deletarGasto = async (id) => {
+            if(confirm("Tem certeza que deseja apagar este gasto?")) {
+                await deleteDoc(doc(db, "gastos", id));
+            }
+        };
+
+    </script>
+</body>
+</html>

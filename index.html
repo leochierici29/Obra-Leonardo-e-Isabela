@@ -1,486 +1,997 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-br" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestão de Obra - Leonardo & Isabela</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
-    <style>
-        :root { --primary: #2c3e50; --accent: #2980b9; --success: #27ae60; --danger: #c0392b; --warning: #f39c12; }
-        body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; padding-bottom: 90px; }
-        .header-app { background: var(--primary); color: white; padding: 1rem; border-radius: 0 0 15px 15px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
-        .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
-        .summary-card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: center; position: relative; }
-        .summary-card h3 { font-size: 1.1rem; margin: 5px 0 0 0; font-weight: bold; }
-        .summary-card small { font-size: 0.7rem; text-transform: uppercase; color: #7f8c8d; }
-        .task-item { background: white; border-left: 4px solid var(--warning); padding: 12px; margin-bottom: 8px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        .task-item.late { border-left-color: var(--danger); }
-        .task-item.paid { border-left-color: var(--success); opacity: 0.6; }
-        .btn-check-task { width: 35px; height: 35px; border-radius: 50%; border: 1px solid #ddd; background: white; color: var(--success); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        .floating-action { position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(41, 128, 185, 0.4); font-size: 24px; border: none; z-index: 1000; cursor: pointer; }
-        .nav-pills .nav-link { border-radius: 20px; padding: 6px 15px; font-size: 0.9rem; cursor: pointer; }
-        .transaction-item { background: white; border-bottom: 1px solid #eee; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
-        .badge-etapa { font-size: 0.7rem; background: #eef2f7; color: #555; padding: 3px 8px; border-radius: 10px; }
-        .btn-config { background: rgba(255,255,255,0.1); border: none; color: white; border-radius: 50%; width: 40px; height: 40px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#13243a">
+<title>Obra L&I — Gestão Financeira</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ============ DESIGN TOKENS ============ */
+:root{
+  --navy:#13243a; --navy-2:#1b3251;
+  --amber:#f5a623; --amber-d:#d98c00;
+  --blue:#2f74d0; --blue-soft:#e7f0fb;
+  --green:#1aa05a; --green-soft:#e4f5ec;
+  --red:#e0483d; --red-soft:#fde9e7;
+  --bg:#eceff3; --surface:#ffffff; --surface-2:#f6f8fb;
+  --ink:#182230; --muted:#6b7686; --line:#e4e8ee;
+  --shadow:0 1px 2px rgba(16,30,54,.06), 0 6px 18px rgba(16,30,54,.06);
+  --radius:16px; --radius-sm:12px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+[data-theme="dark"]{
+  --navy:#0b1623; --navy-2:#15273e;
+  --blue-soft:#16263b; --green-soft:#11261c; --red-soft:#2a1614;
+  --bg:#0d1620; --surface:#16212e; --surface-2:#1b2836;
+  --ink:#e8edf3; --muted:#93a1b1; --line:#26384a;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 22px rgba(0,0,0,.35);
+}
+
+*{ -webkit-tap-highlight-color:transparent; }
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  padding-bottom:calc(96px + var(--safe-b));
+  transition:background .25s,color .25s;
+}
+.font-display{ font-family:'Sora','Inter',sans-serif; }
+.num{ font-family:'Sora','Inter',sans-serif; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+.text-muted2{ color:var(--muted)!important; }
+.eyebrow{ font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+
+/* ============ HEADER ============ */
+.app-header{
+  background:linear-gradient(135deg,var(--navy),var(--navy-2));
+  color:#fff; padding:calc(14px + env(safe-area-inset-top,0px)) 18px 18px;
+  border-radius:0 0 22px 22px; box-shadow:0 8px 24px rgba(19,36,58,.25);
+  position:relative; overflow:hidden;
+}
+.app-header::after{ /* linha de planta/blueprint */
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.10;
+  background-image:linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px);
+  background-size:22px 22px;
+}
+.app-header .brand{ display:flex; align-items:center; gap:12px; position:relative; z-index:1; }
+.hardhat{ width:42px;height:42px;border-radius:12px;background:var(--amber);color:var(--navy);
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 4px 12px rgba(245,166,35,.4);flex:0 0 auto;}
+.app-header h1{ font-size:1.1rem; margin:0; font-weight:700; line-height:1.1; }
+.app-header .sub{ font-size:.72rem; opacity:.7; }
+.hbtn{ background:rgba(255,255,255,.12); border:none; color:#fff; width:40px;height:40px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;font-size:1.05rem; transition:background .15s; }
+.hbtn:active{ background:rgba(255,255,255,.25); }
+
+/* ============ CARDS / KPIs ============ */
+.kpi-grid{ display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+.kpi{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px;
+  box-shadow:var(--shadow); position:relative; overflow:hidden; }
+.kpi .label{ font-size:.68rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; display:flex; align-items:center; gap:6px; }
+.kpi .value{ font-size:1.32rem; font-weight:700; margin-top:6px; line-height:1; }
+.kpi .foot{ font-size:.68rem; color:var(--muted); margin-top:6px; }
+.kpi .ico{ width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem; }
+.kpi.accent::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:4px; }
+.kpi.accent.g::before{ background:var(--green); } .kpi.accent.r::before{ background:var(--red); }
+.kpi.accent.b::before{ background:var(--blue); } .kpi.accent.a::before{ background:var(--amber); }
+.c-green{ color:var(--green); } .c-red{ color:var(--red); } .c-blue{ color:var(--blue); } .c-amber{ color:var(--amber-d); }
+.bg-green-s{ background:var(--green-soft); color:var(--green);} .bg-red-s{ background:var(--red-soft); color:var(--red);}
+.bg-blue-s{ background:var(--blue-soft); color:var(--blue);} .bg-amber-s{ background:#fdf0d8; color:var(--amber-d);}
+
+.panel{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+.panel-pad{ padding:16px; }
+.section-title{ font-family:'Sora',sans-serif; font-weight:600; font-size:.95rem; margin:22px 4px 10px; display:flex; align-items:center; gap:8px; }
+.section-title .bi{ color:var(--amber-d); }
+
+/* ============ CAIXA / SIGNATURE BAR ============ */
+.caixa-bar{ margin-top:10px; }
+.caixa-row{ margin-bottom:12px; }
+.caixa-row .top{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; font-size:.78rem; }
+.caixa-track{ height:13px; border-radius:8px; background:var(--surface-2); border:1px solid var(--line); overflow:hidden; position:relative; }
+.caixa-fill{ height:100%; border-radius:8px 0 0 8px; transition:width .6s cubic-bezier(.2,.8,.2,1); }
+.fill-blue{ background:linear-gradient(90deg,var(--blue),#5a9bea); }
+.fill-amber{ background:linear-gradient(90deg,var(--amber-d),var(--amber)); }
+.fill-red{ background:linear-gradient(90deg,#c0392b,var(--red)); }
+
+/* ============ LISTAS ============ */
+.row-item{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm); padding:13px 14px;
+  margin-bottom:9px; box-shadow:var(--shadow); display:flex; gap:12px; align-items:center; }
+.row-item .stage-dot{ width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:1rem;flex:0 0 auto;color:#fff; }
+.row-item .title{ font-weight:600; font-size:.92rem; line-height:1.2; }
+.row-item .meta{ font-size:.72rem; color:var(--muted); margin-top:2px; }
+.row-item .amount{ font-weight:700; font-size:.95rem; white-space:nowrap; }
+.chip{ display:inline-flex; align-items:center; gap:4px; font-size:.64rem; font-weight:600; padding:2px 8px; border-radius:20px;
+  background:var(--surface-2); color:var(--muted); border:1px solid var(--line); text-transform:uppercase; letter-spacing:.02em; }
+.icon-btn{ background:none; border:none; color:var(--muted); width:30px;height:30px;border-radius:8px; font-size:.95rem; }
+.icon-btn:active{ background:var(--surface-2); }
+.icon-btn.del:active{ color:var(--red); }
+
+.pend{ border-left:4px solid var(--amber); }
+.pend.vencida{ border-left-color:var(--red); }
+.pend.nego{ border-left-color:var(--blue); }
+.btn-pay{ width:38px;height:38px;border-radius:50%; border:1.5px solid var(--green); background:var(--surface);
+  color:var(--green); display:flex;align-items:center;justify-content:center; font-size:1.1rem; flex:0 0 auto; }
+.btn-pay:active{ background:var(--green); color:#fff; }
+
+/* ============ FILTROS ============ */
+.filters{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+.search-box{ flex:1 1 100%; position:relative; }
+.search-box .bi{ position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); }
+.search-box input{ padding-left:36px; }
+.form-control,.form-select{ background:var(--surface); border:1px solid var(--line); color:var(--ink); border-radius:11px; font-size:.9rem; }
+.form-control:focus,.form-select:focus{ background:var(--surface); color:var(--ink); border-color:var(--blue); box-shadow:0 0 0 3px rgba(47,116,208,.15); }
+.form-control::placeholder{ color:var(--muted); }
+.mini-select{ flex:1 1 auto; font-size:.82rem; padding:7px 10px; }
+
+/* ============ BOTTOM NAV ============ */
+.bottom-nav{ position:fixed; left:0; right:0; bottom:0; z-index:1020;
+  background:var(--surface); border-top:1px solid var(--line);
+  padding:8px 8px calc(8px + var(--safe-b)); display:flex; justify-content:space-around;
+  box-shadow:0 -4px 20px rgba(16,30,54,.07); }
+.nav-btn{ background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:3px;
+  font-size:.64rem; font-weight:600; padding:4px 10px; border-radius:12px; flex:1; transition:color .15s; }
+.nav-btn .bi{ font-size:1.25rem; }
+.nav-btn.active{ color:var(--amber-d); }
+.nav-btn.active .bi{ transform:translateY(-1px); }
+
+/* ============ FAB ============ */
+.fab{ position:fixed; right:18px; bottom:calc(82px + var(--safe-b)); z-index:1025;
+  width:58px;height:58px;border-radius:50%; border:none; background:var(--amber); color:var(--navy);
+  display:flex;align-items:center;justify-content:center; font-size:1.6rem;
+  box-shadow:0 8px 22px rgba(245,166,35,.5); }
+.fab:active{ transform:scale(.93); }
+
+/* ============ TABS ============ */
+.tab-pane{ display:none; animation:fade .25s ease; }
+.tab-pane.active{ display:block; }
+@keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+/* ============ MODAIS ============ */
+.modal-content{ background:var(--surface); color:var(--ink); border:none; border-radius:20px; overflow:hidden; }
+.modal-header{ border:none; padding:18px 18px 6px; }
+.modal-header .modal-title{ font-family:'Sora',sans-serif; font-weight:700; font-size:1.05rem; }
+.modal-body{ padding:14px 18px 22px; }
+.form-label{ font-size:.74rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.03em; margin-bottom:4px; }
+.btn-primary{ background:var(--blue); border:none; border-radius:12px; font-weight:600; padding:11px; }
+.btn-success{ background:var(--green); border:none; border-radius:12px; font-weight:600; padding:11px; }
+.btn-dark{ background:var(--navy); border:none; border-radius:12px; font-weight:600; padding:11px; }
+.btn-ghost{ background:var(--surface-2); border:1px solid var(--line); color:var(--ink); border-radius:12px; font-weight:600; }
+.seg{ display:flex; gap:6px; background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:4px; }
+.seg button{ flex:1; border:none; background:none; color:var(--muted); font-size:.78rem; font-weight:600; padding:7px; border-radius:9px; }
+.seg button.on{ background:var(--surface); color:var(--ink); box-shadow:var(--shadow); }
+
+.empty{ text-align:center; padding:30px 16px; color:var(--muted); font-size:.85rem; }
+.empty .bi{ font-size:1.8rem; display:block; margin-bottom:8px; opacity:.5; }
+.chart-wrap{ position:relative; height:200px; }
+.legend{ display:flex; flex-wrap:wrap; gap:10px 16px; margin-top:10px; font-size:.74rem; }
+.legend span{ display:flex; align-items:center; gap:6px; color:var(--muted); }
+.legend i{ width:10px;height:10px;border-radius:3px;display:inline-block; }
+.budget-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
+.budget-row:last-child{ border:none; }
+.mini-bar{ height:6px; border-radius:4px; background:var(--surface-2); overflow:hidden; margin-top:4px; }
+.mini-bar > i{ display:block; height:100%; border-radius:4px; }
+hr.soft{ border-color:var(--line); opacity:1; }
+.toast-wrap{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(100px + var(--safe-b)); z-index:2000; }
+.toast-msg{ background:var(--navy); color:#fff; padding:11px 18px; border-radius:30px; font-size:.85rem; font-weight:500;
+  box-shadow:0 8px 24px rgba(0,0,0,.3); animation:fade .2s; }
+</style>
 </head>
 <body>
 
-    <div class="header-app">
-        <h5 class="m-0"><i class="bi bi-bricks"></i> Obra L&I</h5>
-        <button class="btn-config" data-bs-toggle="modal" data-bs-target="#modalConfig" title="Ajustar Orçamento"><i class="bi bi-gear"></i></button>
+<!-- ===================== HEADER ===================== -->
+<header class="app-header">
+  <div class="d-flex justify-content-between align-items-center">
+    <div class="brand">
+      <div class="hardhat"><i class="bi bi-bricks"></i></div>
+      <div>
+        <h1 id="hd-nome">Obra L&I</h1>
+        <div class="sub" id="hd-sub">Gestão financeira da obra</div>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="hbtn" id="btn-theme" title="Tema claro/escuro"><i class="bi bi-moon-stars"></i></button>
+      <button class="hbtn" data-bs-toggle="modal" data-bs-target="#modalConfig" title="Configurações"><i class="bi bi-sliders"></i></button>
+    </div>
+  </div>
+</header>
+
+<main class="container px-3" style="max-width:680px;">
+
+  <!-- ===================== RESUMO ===================== -->
+  <section class="tab-pane active" id="tab-resumo">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
+      <span class="eyebrow">Visão geral</span>
+      <select class="form-select form-select-sm mini-select" id="filtroEtapa" style="max-width:200px;">
+        <option value="todos">Todas as etapas</option>
+      </select>
     </div>
 
-    <div class="container">
-        <div class="d-flex justify-content-center mb-3">
-            <ul class="nav nav-pills" id="pills-tab" role="tablist">
-                <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#pills-resumo">Resumo</button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pills-operacao">Lançamentos</button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pills-financeiro">Financeiro</button></li>
-            </ul>
-        </div>
-
-        <div class="tab-content">
-            <div class="tab-pane fade show active" id="pills-resumo">
-                <select class="form-select form-select-sm mb-3 shadow-sm text-center fw-bold text-primary" id="filtroEtapa">
-                    <option value="todos" selected>Visão Geral (Todas as Etapas)</option>
-                    <option value="preliminares">Preliminares</option>
-                    <option value="fundacao">Fundação / Alicerce</option>
-                    <option value="estrutura">Estrutura / Alvenaria</option>
-                    <option value="telhado">Telhado</option>
-                    <option value="eletrica">Elétrica</option>
-                    <option value="hidraulica">Hidráulica</option>
-                    <option value="acabamento">Acabamento</option>
-                    <option value="pintura">Pintura</option>
-                    <option value="ferramentas">Ferramentas/Taxas</option>
-                </select>
-
-                <div class="summary-grid">
-                    <div class="summary-card">
-                        <small>Orçamento Total</small>
-                        <h3 class="text-primary" id="val-total">R$ 0,00</h3>
-                    </div>
-                    <div class="summary-card">
-                        <small>Valor Gasto</small>
-                        <h3 class="text-danger" id="val-gasto">R$ 0,00</h3>
-                    </div>
-                    <div class="summary-card">
-                        <small>Liberado (Caixa)</small>
-                        <h3 class="text-success" id="val-liberado">R$ 0,00</h3>
-                    </div>
-                    <div class="summary-card">
-                        <small>A Liberar</small>
-                        <h3 class="text-secondary" id="val-a-liberar">R$ 0,00</h3>
-                    </div>
-                </div>
-
-                <h6 class="text-muted ms-2 mt-4 mb-2"><i class="bi bi-exclamation-triangle"></i> Pendências & Pagamentos</h6>
-                <div id="lista-pendencias-resumo">
-                    <div class="text-center text-muted py-3 small">Carregando pendências...</div>
-                </div>
-            </div>
-
-            <div class="tab-pane fade" id="pills-operacao">
-                <div id="lista-gastos">
-                    <div class="text-center py-5 text-muted">Carregando gastos...</div>
-                </div>
-            </div>
-
-            <div class="tab-pane fade" id="pills-financeiro">
-                <div class="d-grid gap-2 mb-3">
-                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalContaFutura">
-                        <i class="bi bi-plus-circle"></i> Nova Conta / Negociação
-                    </button>
-                </div>
-                <h6 class="text-muted ms-2">Controle Caixa (Físico vs Financeiro)</h6>
-                <div class="card p-3 border-0 shadow-sm mb-3">
-                    <div class="d-flex justify-content-between mb-1">
-                        <small>Evolução de Gasto (Realizado)</small>
-                        <small id="pct-concluido">0%</small>
-                    </div>
-                    <div class="progress" style="height: 15px;">
-                        <div id="barra-progresso" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
-                    </div>
-                    <small class="text-muted mt-2 d-block text-center" style="font-size: 0.7rem;">Baseado no Orçamento Total cadastrado.</small>
-                </div>
-                
-                <h6 class="text-muted ms-2">Todas as Contas Futuras</h6>
-                <div id="lista-financeiro-completa">
-                    </div>
-            </div>
-        </div>
+    <div class="kpi-grid">
+      <div class="kpi accent b">
+        <div class="label"><span class="ico bg-blue-s"><i class="bi bi-bank"></i></span>Orçamento total</div>
+        <div class="value num c-blue" id="k-orcamento">R$ 0</div>
+        <div class="foot" id="k-orcamento-foot">Custo previsto da obra</div>
+      </div>
+      <div class="kpi accent r">
+        <div class="label"><span class="ico bg-red-s"><i class="bi bi-cash-stack"></i></span>Gasto realizado</div>
+        <div class="value num c-red" id="k-gasto">R$ 0</div>
+        <div class="foot" id="k-gasto-foot">0% do orçamento</div>
+      </div>
+      <div class="kpi accent g">
+        <div class="label"><span class="ico bg-green-s"><i class="bi bi-wallet2"></i></span>Disponível em caixa</div>
+        <div class="value num c-green" id="k-caixa">R$ 0</div>
+        <div class="foot" id="k-caixa-foot">Liberado − gasto</div>
+      </div>
+      <div class="kpi accent a">
+        <div class="label"><span class="ico bg-amber-s"><i class="bi bi-hourglass-split"></i></span>A liberar (Caixa)</div>
+        <div class="value num c-amber" id="k-liberar">R$ 0</div>
+        <div class="foot" id="k-liberar-foot">Falta o banco liberar</div>
+      </div>
     </div>
 
-    <button class="floating-action" data-bs-toggle="modal" data-bs-target="#modalGasto"><i class="bi bi-plus-lg"></i></button>
-
-    <div class="modal fade" id="modalGasto" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header bg-success text-white">
-                    <h5 class="modal-title">Novo Gasto Realizado</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="form-gasto">
-                        <div class="mb-3">
-                            <label class="form-label small">Descrição</label>
-                            <input type="text" id="gasto-desc" class="form-control" required placeholder="Ex: 10 sacos de cimento">
-                        </div>
-                        <div class="row g-2 mb-3">
-                            <div class="col-6">
-                                <label class="form-label small">Valor (R$)</label>
-                                <input type="number" id="gasto-valor" step="0.01" class="form-control" required placeholder="0.00">
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label small">Data</label>
-                                <input type="date" id="gasto-data" class="form-control" required>
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small">Etapa</label>
-                            <select id="gasto-etapa" class="form-select">
-                                <option value="preliminares">Preliminares</option>
-                                <option value="fundacao">Fundação / Alicerce</option>
-                                <option value="estrutura">Estrutura / Alvenaria</option>
-                                <option value="telhado">Telhado</option>
-                                <option value="eletrica">Elétrica</option>
-                                <option value="hidraulica">Hidráulica</option>
-                                <option value="acabamento">Acabamento</option>
-                                <option value="pintura">Pintura</option>
-                                <option value="ferramentas">Ferramentas/Taxas</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small">Fornecedor</label>
-                            <input type="text" id="gasto-fornecedor" class="form-control">
-                        </div>
-                        <button type="submit" class="btn btn-success w-100">Salvar Gasto</button>
-                    </form>
-                </div>
-            </div>
+    <!-- Físico x Financeiro -->
+    <div class="section-title"><i class="bi bi-bar-chart-steps"></i> Físico × Financeiro</div>
+    <div class="panel panel-pad">
+      <div class="caixa-bar">
+        <div class="caixa-row">
+          <div class="top"><span class="text-muted2">Liberado pela Caixa</span><span class="num fw-bold c-blue" id="cx-lib">R$ 0</span></div>
+          <div class="caixa-track"><div class="caixa-fill fill-blue" id="cx-lib-bar" style="width:0%"></div></div>
         </div>
+        <div class="caixa-row">
+          <div class="top"><span class="text-muted2">Gasto na obra</span><span class="num fw-bold c-amber" id="cx-gasto">R$ 0</span></div>
+          <div class="caixa-track"><div class="caixa-fill fill-amber" id="cx-gasto-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="mt-2 small text-muted2" id="cx-msg" style="font-size:.78rem;"></div>
     </div>
 
-    <div class="modal fade" id="modalContaFutura" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title">Agendar / Negociar</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="form-futuro">
-                        <div class="mb-3">
-                            <label class="form-label small">Título</label>
-                            <input type="text" id="futuro-titulo" class="form-control" required placeholder="Ex: Parcela Porcelanato">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small">Tipo</label>
-                            <select id="futuro-tipo" class="form-select">
-                                <option value="pendente">Conta a Pagar (Boleto/Fatura)</option>
-                                <option value="negociacao">Em Negociação (Orçamento)</option>
-                            </select>
-                        </div>
-                        <div class="row g-2 mb-3">
-                            <div class="col-6">
-                                <label class="form-label small">Valor Previsto</label>
-                                <input type="number" id="futuro-valor" step="0.01" class="form-control" required>
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label small">Vencimento</label>
-                                <input type="date" id="futuro-data" class="form-control" required>
-                            </div>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">Salvar Agendamento</button>
-                    </form>
-                </div>
-            </div>
-        </div>
+    <!-- Gráficos -->
+    <div class="section-title"><i class="bi bi-pie-chart"></i> Para onde foi o dinheiro</div>
+    <div class="panel panel-pad mb-2">
+      <div class="seg mb-3" id="seg-grafico">
+        <button class="on" data-g="etapa">Por etapa</button>
+        <button data-g="categoria">Por categoria</button>
+      </div>
+      <div class="chart-wrap"><canvas id="chartPizza"></canvas></div>
+      <div class="legend" id="legendaPizza"></div>
     </div>
 
-    <div class="modal fade" id="modalConfig" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header bg-dark text-white">
-                    <h5 class="modal-title">Configurações da Obra</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="form-config">
-                        <div class="mb-3">
-                            <label class="form-label">Orçamento Total da Obra (R$)</label>
-                            <input type="number" id="conf-total" class="form-control" placeholder="Ex: 500000">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Total Liberado pela Caixa até hoje (R$)</label>
-                            <input type="number" id="conf-liberado" class="form-control" placeholder="Ex: 100000">
-                        </div>
-                        <button type="submit" class="btn btn-dark w-100">Atualizar Valores</button>
-                    </form>
-                </div>
-            </div>
-        </div>
+    <div class="section-title"><i class="bi bi-graph-up"></i> Evolução dos gastos</div>
+    <div class="panel panel-pad mb-2">
+      <div class="chart-wrap"><canvas id="chartLinha"></canvas></div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Pendências -->
+    <div class="section-title"><i class="bi bi-exclamation-triangle"></i> Pendências &amp; pagamentos</div>
+    <div id="lista-pendencias-resumo"><div class="empty"><i class="bi bi-hourglass"></i>Carregando…</div></div>
+  </section>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  <!-- ===================== LANÇAMENTOS ===================== -->
+  <section class="tab-pane" id="tab-lancamentos">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-1">
+      <span class="eyebrow">Lançamentos</span>
+      <button class="btn btn-sm btn-ghost" id="btn-csv"><i class="bi bi-download"></i> Exportar</button>
+    </div>
+    <div class="filters">
+      <div class="search-box"><i class="bi bi-search"></i>
+        <input type="text" class="form-control form-control-sm" id="f-busca" placeholder="Buscar descrição ou fornecedor…">
+      </div>
+      <select class="form-select mini-select" id="f-etapa"><option value="todos">Todas etapas</option></select>
+      <select class="form-select mini-select" id="f-categoria"><option value="todos">Todas categorias</option></select>
+      <select class="form-select mini-select" id="f-ordem">
+        <option value="data-desc">Mais recentes</option>
+        <option value="data-asc">Mais antigos</option>
+        <option value="valor-desc">Maior valor</option>
+        <option value="valor-asc">Menor valor</option>
+      </select>
+    </div>
+    <div class="panel panel-pad d-flex justify-content-between align-items-center mb-3" style="padding:11px 14px;">
+      <span class="eyebrow">Total filtrado · <span id="f-count">0</span> itens</span>
+      <span class="num fw-bold c-red" id="f-total">R$ 0</span>
+    </div>
+    <div id="lista-gastos"><div class="empty"><i class="bi bi-hourglass"></i>Carregando…</div></div>
+  </section>
 
-        // CONFIGURAÇÃO DO USUÁRIO
-        const firebaseConfig = {
-            apiKey: "AIzaSyAJ781MmsOd7GMaYRxw9ihzNBqJE350Z-k",
-            authDomain: "obra---leonardo-e-isabela.firebaseapp.com",
-            projectId: "obra---leonardo-e-isabela",
-            storageBucket: "obra---leonardo-e-isabela.firebasestorage.app",
-            messagingSenderId: "373606310424",
-            appId: "1:373606310424:web:68a6ff9701ef471c61d96d"
-        };
+  <!-- ===================== FINANCEIRO ===================== -->
+  <section class="tab-pane" id="tab-financeiro">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
+      <span class="eyebrow">Financeiro</span>
+      <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalFuturo"><i class="bi bi-plus-lg"></i> Conta</button>
+    </div>
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+    <div class="kpi-grid mb-2">
+      <div class="kpi accent r">
+        <div class="label"><span class="ico bg-red-s"><i class="bi bi-receipt"></i></span>Contas a pagar</div>
+        <div class="value num c-red" id="k-pagar">R$ 0</div>
+        <div class="foot" id="k-pagar-foot">0 em aberto</div>
+      </div>
+      <div class="kpi accent b">
+        <div class="label"><span class="ico bg-blue-s"><i class="bi bi-chat-square-text"></i></span>Em negociação</div>
+        <div class="value num c-blue" id="k-nego">R$ 0</div>
+        <div class="foot" id="k-nego-foot">0 orçamentos</div>
+      </div>
+    </div>
 
-        // VARIÁVEIS GLOBAIS
-        let orcamentoTotal = 0;
-        let valorLiberado = 0;
-        let listaGastos = [];
-        let listaPendencias = [];
+    <div class="section-title"><i class="bi bi-clipboard-data"></i> Orçado × Gasto por etapa</div>
+    <div class="panel panel-pad mb-2" id="budget-list">
+      <div class="empty"><i class="bi bi-sliders"></i>Defina o orçamento de cada etapa nas configurações para acompanhar aqui.</div>
+    </div>
 
-        // --- 1. FUNÇÕES AUXILIARES ---
-        const formatarMoeda = (valor) => {
-            return parseFloat(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        };
+    <div class="section-title"><i class="bi bi-list-check"></i> Contas &amp; negociações</div>
+    <div id="lista-financeiro-completa"></div>
+  </section>
 
-        const dataAtual = () => {
-            const now = new Date();
-            return now.toISOString().split('T')[0];
-        };
+  <!-- ===================== CAIXA ===================== -->
+  <section class="tab-pane" id="tab-caixa">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
+      <span class="eyebrow">Financiamento Caixa</span>
+      <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#modalLiberacao"><i class="bi bi-plus-lg"></i> Liberação</button>
+    </div>
 
-        // Preenche datas de hoje nos formulários
-        document.getElementById('gasto-data').value = dataAtual();
-        document.getElementById('futuro-data').value = dataAtual();
+    <div class="kpi-grid mb-2">
+      <div class="kpi accent b">
+        <div class="label"><span class="ico bg-blue-s"><i class="bi bi-file-earmark-text"></i></span>Contratado</div>
+        <div class="value num c-blue" id="cx-contratado">R$ 0</div>
+        <div class="foot">Valor financiado</div>
+      </div>
+      <div class="kpi accent g">
+        <div class="label"><span class="ico bg-green-s"><i class="bi bi-unlock"></i></span>Já liberado</div>
+        <div class="value num c-green" id="cx-liberado-k">R$ 0</div>
+        <div class="foot" id="cx-liberado-foot">0% do contratado</div>
+      </div>
+    </div>
 
-        // --- 2. CONFIGURAÇÃO (ORÇAMENTO) ---
-        // Escuta mudanças nas configurações
-        onSnapshot(doc(db, "config", "geral"), (doc) => {
-            if (doc.exists()) {
-                const dados = doc.data();
-                orcamentoTotal = dados.orcamentoTotal || 0;
-                valorLiberado = dados.valorLiberado || 0;
-                
-                // Atualiza inputs do modal
-                document.getElementById('conf-total').value = orcamentoTotal;
-                document.getElementById('conf-liberado').value = valorLiberado;
-                
-                atualizarDashboard();
-            }
-        });
+    <div class="panel panel-pad mb-3">
+      <div class="d-flex justify-content-between mb-1"><span class="eyebrow">Liberação acumulada</span><span class="num small" id="cx-pct">0%</span></div>
+      <div class="caixa-track" style="height:15px;"><div class="caixa-fill fill-blue" id="cx-prog" style="width:0%"></div></div>
+    </div>
 
-        document.getElementById('form-config').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const novoTotal = parseFloat(document.getElementById('conf-total').value);
-            const novoLiberado = parseFloat(document.getElementById('conf-liberado').value);
-            
-            await setDoc(doc(db, "config", "geral"), {
-                orcamentoTotal: novoTotal,
-                valorLiberado: novoLiberado
-            });
-            
-            const modal = bootstrap.Modal.getInstance(document.getElementById('modalConfig'));
-            modal.hide();
-        });
+    <div class="section-title"><i class="bi bi-bank2"></i> Liberações / medições</div>
+    <div id="lista-liberacoes"></div>
+  </section>
 
-        // --- 3. GASTOS (OPERAÇÃO) ---
-        // Adicionar Gasto
-        document.getElementById('form-gasto').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = e.target.querySelector('button');
-            btn.disabled = true;
-            btn.textContent = "Salvando...";
+</main>
 
-            try {
-                await addDoc(collection(db, "gastos"), {
-                    descricao: document.getElementById('gasto-desc').value,
-                    valor: parseFloat(document.getElementById('gasto-valor').value),
-                    data: document.getElementById('gasto-data').value,
-                    etapa: document.getElementById('gasto-etapa').value,
-                    fornecedor: document.getElementById('gasto-fornecedor').value,
-                    timestamp: new Date()
-                });
-                e.target.reset();
-                document.getElementById('gasto-data').value = dataAtual();
-                const modal = bootstrap.Modal.getInstance(document.getElementById('modalGasto'));
-                modal.hide();
-            } catch (error) {
-                alert("Erro ao salvar: " + error.message);
-            }
-            btn.disabled = false;
-            btn.textContent = "Salvar Gasto";
-        });
+<!-- ===================== FAB ===================== -->
+<button class="fab" data-bs-toggle="modal" data-bs-target="#modalGasto" title="Novo gasto"><i class="bi bi-plus"></i></button>
 
-        // Ler Gastos (Tempo Real)
-        const qGastos = query(collection(db, "gastos"), orderBy("data", "desc"));
-        onSnapshot(qGastos, (snapshot) => {
-            listaGastos = [];
-            const divLista = document.getElementById('lista-gastos');
-            divLista.innerHTML = "";
+<!-- ===================== BOTTOM NAV ===================== -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="tab-resumo"><i class="bi bi-grid-1x2"></i>Resumo</button>
+  <button class="nav-btn" data-tab="tab-lancamentos"><i class="bi bi-card-list"></i>Lançamentos</button>
+  <button class="nav-btn" data-tab="tab-financeiro"><i class="bi bi-wallet"></i>Financeiro</button>
+  <button class="nav-btn" data-tab="tab-caixa"><i class="bi bi-bank"></i>Caixa</button>
+</nav>
 
-            if (snapshot.empty) {
-                divLista.innerHTML = '<div class="text-center py-5 text-muted">Nenhum gasto registrado.</div>';
-            } else {
-                snapshot.forEach((doc) => {
-                    const gasto = { id: doc.id, ...doc.data() };
-                    listaGastos.push(gasto);
-                    
-                    // Renderiza na aba Operação
-                    const html = `
-                        <div class="transaction-item">
-                            <div>
-                                <div class="fw-bold text-capitalize">${gasto.descricao}</div>
-                                <small class="text-muted">${gasto.fornecedor || 'Sem fornecedor'} • ${new Date(gasto.data).toLocaleDateString('pt-BR')}</small>
-                                <div class="mt-1"><span class="badge-etapa text-uppercase">${gasto.etapa}</span></div>
-                            </div>
-                            <div class="text-end">
-                                <div class="fw-bold text-dark">${formatarMoeda(gasto.valor)}</div>
-                                <button class="btn btn-sm text-danger border-0 p-0 mt-1" onclick="deletarGasto('${gasto.id}')"><i class="bi bi-trash"></i></button>
-                            </div>
-                        </div>
-                    `;
-                    divLista.innerHTML += html;
-                });
-            }
-            atualizarDashboard();
-        });
+<div class="toast-wrap" id="toast-wrap"></div>
 
-        // --- 4. FINANCEIRO (PENDÊNCIAS) ---
-        // Adicionar Conta Futura
-        document.getElementById('form-futuro').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            try {
-                await addDoc(collection(db, "pendencias"), {
-                    titulo: document.getElementById('futuro-titulo').value,
-                    tipo: document.getElementById('futuro-tipo').value, // pendente ou negociacao
-                    valor: parseFloat(document.getElementById('futuro-valor').value),
-                    vencimento: document.getElementById('futuro-data').value,
-                    status: 'aberto',
-                    timestamp: new Date()
-                });
-                e.target.reset();
-                const modal = bootstrap.Modal.getInstance(document.getElementById('modalContaFutura'));
-                modal.hide();
-            } catch (error) {
-                alert("Erro: " + error.message);
-            }
-        });
+<!-- ===================== MODAL GASTO ===================== -->
+<div class="modal fade" id="modalGasto" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="bi bi-cash-coin c-green"></i> <span id="gasto-modal-titulo">Novo gasto</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form id="form-gasto">
+          <input type="hidden" id="gasto-id">
+          <div class="mb-3"><label class="form-label">Descrição</label>
+            <input type="text" id="gasto-desc" class="form-control" required placeholder="Ex.: 10 sacos de cimento"></div>
+          <div class="row g-2 mb-3">
+            <div class="col-6"><label class="form-label">Valor (R$)</label>
+              <input type="number" id="gasto-valor" step="0.01" class="form-control" required placeholder="0,00"></div>
+            <div class="col-6"><label class="form-label">Data</label>
+              <input type="date" id="gasto-data" class="form-control" required></div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6"><label class="form-label">Etapa</label>
+              <select id="gasto-etapa" class="form-select"></select></div>
+            <div class="col-6"><label class="form-label">Categoria</label>
+              <select id="gasto-categoria" class="form-select"></select></div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-7"><label class="form-label">Fornecedor</label>
+              <input type="text" id="gasto-fornecedor" class="form-control" placeholder="Opcional"></div>
+            <div class="col-5"><label class="form-label">Pagamento</label>
+              <select id="gasto-pagamento" class="form-select">
+                <option value="">—</option><option>Pix</option><option>Dinheiro</option>
+                <option>Cartão</option><option>Boleto</option><option>Transferência</option>
+              </select></div>
+          </div>
+          <div class="mb-3"><label class="form-label">Observação</label>
+            <input type="text" id="gasto-obs" class="form-control" placeholder="Opcional"></div>
+          <button type="submit" class="btn btn-success w-100" id="gasto-submit">Salvar gasto</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
 
-        // Ler Pendências
-        const qPendencias = query(collection(db, "pendencias"), orderBy("vencimento", "asc"));
-        onSnapshot(qPendencias, (snapshot) => {
-            listaPendencias = [];
-            const divResumo = document.getElementById('lista-pendencias-resumo');
-            const divFin = document.getElementById('lista-financeiro-completa');
-            divResumo.innerHTML = "";
-            divFin.innerHTML = "";
+<!-- ===================== MODAL CONTA FUTURA ===================== -->
+<div class="modal fade" id="modalFuturo" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="bi bi-calendar-plus c-blue"></i> <span id="fut-modal-titulo">Agendar conta</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form id="form-futuro">
+          <input type="hidden" id="futuro-id">
+          <div class="mb-3"><label class="form-label">Título</label>
+            <input type="text" id="futuro-titulo" class="form-control" required placeholder="Ex.: Parcela do porcelanato"></div>
+          <div class="mb-3"><label class="form-label">Tipo</label>
+            <select id="futuro-tipo" class="form-select">
+              <option value="pendente">Conta a pagar (boleto/fatura)</option>
+              <option value="negociacao">Em negociação (orçamento)</option></select></div>
+          <div class="row g-2 mb-3">
+            <div class="col-6"><label class="form-label">Valor previsto</label>
+              <input type="number" id="futuro-valor" step="0.01" class="form-control" required placeholder="0,00"></div>
+            <div class="col-6"><label class="form-label">Vencimento</label>
+              <input type="date" id="futuro-data" class="form-control" required></div>
+          </div>
+          <div class="mb-3"><label class="form-label">Etapa (ao pagar, vira gasto nesta etapa)</label>
+            <select id="futuro-etapa" class="form-select"></select></div>
+          <button type="submit" class="btn btn-primary w-100" id="fut-submit">Salvar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
 
-            snapshot.forEach((doc) => {
-                const item = { id: doc.id, ...doc.data() };
-                listaPendencias.push(item);
-                
-                if (item.status === 'aberto') {
-                    // Item HTML
-                    const htmlItem = `
-                        <div class="task-item ${item.tipo === 'pendente' ? 'late' : ''}">
-                            <div class="flex-grow-1">
-                                <div class="fw-bold">${item.titulo}</div>
-                                <small class="${item.tipo === 'pendente' ? 'text-danger' : 'text-warning'}">
-                                    ${item.tipo === 'pendente' ? 'Vence: ' : 'Negociação: '} ${new Date(item.vencimento).toLocaleDateString('pt-BR')} • ${formatarMoeda(item.valor)}
-                                </small>
-                            </div>
-                            <button class="btn-check-task ms-2" id="btn-${item.id}"><i class="bi bi-check-lg"></i></button>
-                        </div>
-                    `;
-                    
-                    divResumo.innerHTML += htmlItem;
-                    divFin.innerHTML += htmlItem;
-                }
-            });
+<!-- ===================== MODAL LIBERAÇÃO ===================== -->
+<div class="modal fade" id="modalLiberacao" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="bi bi-bank c-green"></i> Liberação da Caixa</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <p class="small text-muted2 mb-3">Registre cada medição/parcela liberada pelo banco. O total liberado passa a ser somado automaticamente.</p>
+        <form id="form-liberacao">
+          <div class="mb-3"><label class="form-label">Descrição</label>
+            <input type="text" id="lib-desc" class="form-control" placeholder="Ex.: 1ª medição"></div>
+          <div class="row g-2 mb-3">
+            <div class="col-6"><label class="form-label">Valor liberado</label>
+              <input type="number" id="lib-valor" step="0.01" class="form-control" required placeholder="0,00"></div>
+            <div class="col-6"><label class="form-label">Data</label>
+              <input type="date" id="lib-data" class="form-control" required></div>
+          </div>
+          <button type="submit" class="btn btn-success w-100">Registrar liberação</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
 
-            // Adiciona eventos aos botões de check criados dinamicamente
-            listaPendencias.filter(p => p.status === 'aberto').forEach(item => {
-                const btn = document.getElementById(`btn-${item.id}`);
-                if(btn) {
-                    btn.addEventListener('click', () => confirmarPagamento(item));
-                }
-            });
+<!-- ===================== MODAL CONFIG ===================== -->
+<div class="modal fade" id="modalConfig" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="bi bi-sliders c-blue"></i> Configurações da obra</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form id="form-config">
+          <div class="mb-3"><label class="form-label">Nome da obra</label>
+            <input type="text" id="conf-nome" class="form-control" placeholder="Obra L&I"></div>
+          <div class="mb-3"><label class="form-label">Responsáveis</label>
+            <input type="text" id="conf-resp" class="form-control" placeholder="Leonardo &amp; Isabela"></div>
+          <hr class="soft">
+          <div class="mb-3"><label class="form-label">Orçamento total da obra (R$)</label>
+            <input type="number" id="conf-total" class="form-control" placeholder="Ex.: 500000"></div>
+          <div class="mb-3"><label class="form-label">Valor contratado / financiado pela Caixa (R$)</label>
+            <input type="number" id="conf-contratado" class="form-control" placeholder="Se vazio, usa o orçamento total"></div>
+          <div class="mb-3"><label class="form-label">Total liberado (manual)</label>
+            <input type="number" id="conf-liberado" class="form-control" placeholder="Ex.: 100000">
+            <div class="form-text" style="font-size:.72rem;" id="conf-liberado-hint">Usado só enquanto você não lançar liberações na aba Caixa.</div></div>
+          <hr class="soft">
+          <label class="form-label d-block mb-2">Orçamento por etapa (opcional)</label>
+          <div id="conf-etapas"></div>
+          <button type="submit" class="btn btn-dark w-100 mt-3">Salvar configurações</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
 
-            if (divResumo.innerHTML === "") divResumo.innerHTML = '<div class="text-center text-muted small py-2">Tudo em dia!</div>';
-        });
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-        // --- 5. LÓGICA DE NEGÓCIO E DASHBOARD ---
-        
-        // Atualiza os Cards do Topo
-        window.atualizarDashboard = () => {
-            const filtro = document.getElementById('filtroEtapa').value;
-            
-            // Filtra gastos se necessário
-            const gastosFiltrados = filtro === 'todos' 
-                ? listaGastos 
-                : listaGastos.filter(g => g.etapa === filtro);
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, setDoc }
+  from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-            const totalGasto = gastosFiltrados.reduce((acc, curr) => acc + curr.valor, 0);
+/* ===== CONFIG FIREBASE (mesma do seu projeto — dados preservados) ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAJ781MmsOd7GMaYRxw9ihzNBqJE350Z-k",
+  authDomain: "obra---leonardo-e-isabela.firebaseapp.com",
+  projectId: "obra---leonardo-e-isabela",
+  storageBucket: "obra---leonardo-e-isabela.firebasestorage.app",
+  messagingSenderId: "373606310424",
+  appId: "1:373606310424:web:68a6ff9701ef471c61d96d"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
-            // Atualiza HTML
-            document.getElementById('val-total').innerText = formatarMoeda(orcamentoTotal);
-            document.getElementById('val-gasto').innerText = formatarMoeda(totalGasto);
-            document.getElementById('val-liberado').innerText = formatarMoeda(valorLiberado);
-            
-            // Lógica "A Liberar" (Caixa)
-            // A Liberar = (Orçamento Total - Liberado) - (Se quiser descontar o gasto, mas geralmente é só o saldo do banco)
-            // Vamos usar: A Liberar = Orçamento Total - Liberado (o que falta o banco pagar)
-            const aLiberar = orcamentoTotal - valorLiberado;
-            document.getElementById('val-a-liberar').innerText = formatarMoeda(aLiberar);
+/* ===== METADADOS DE ETAPAS E CATEGORIAS ===== */
+const ETAPAS = [
+  { key:"preliminares", label:"Preliminares / Terreno", icon:"bi-cone-striped",  color:"#8a93a3" },
+  { key:"fundacao",     label:"Fundação / Alicerce",    icon:"bi-bricks",        color:"#7d5a3c" },
+  { key:"estrutura",    label:"Estrutura / Alvenaria",  icon:"bi-building",      color:"#c0392b" },
+  { key:"telhado",      label:"Telhado / Cobertura",    icon:"bi-house",         color:"#d98c00" },
+  { key:"eletrica",     label:"Elétrica",               icon:"bi-lightning-charge", color:"#f1c40f" },
+  { key:"hidraulica",   label:"Hidráulica",             icon:"bi-droplet",       color:"#2f74d0" },
+  { key:"acabamento",   label:"Acabamento",             icon:"bi-brush",         color:"#16a085" },
+  { key:"pintura",      label:"Pintura",                icon:"bi-palette",       color:"#8e44ad" },
+  { key:"ferramentas",  label:"Ferramentas / Taxas",    icon:"bi-tools",         color:"#5b6470" }
+];
+const CATEGORIAS = [
+  { key:"material",     label:"Material",     color:"#2f74d0" },
+  { key:"mao_de_obra",  label:"Mão de obra",  color:"#d98c00" },
+  { key:"servico",      label:"Serviço",      color:"#16a085" },
+  { key:"taxa",         label:"Taxa",         color:"#8e44ad" },
+  { key:"outro",        label:"Outro",        color:"#8a93a3" }
+];
+const etapaInfo = k => ETAPAS.find(e=>e.key===k) || { label:k||"—", icon:"bi-tag", color:"#8a93a3", key:k };
+const catInfo   = k => CATEGORIAS.find(c=>c.key===k) || CATEGORIAS[4];
 
-            // Barra de Progresso Financeiro
-            if (orcamentoTotal > 0) {
-                const pct = (totalGasto / orcamentoTotal) * 100;
-                document.getElementById('barra-progresso').style.width = `${pct}%`;
-                document.getElementById('pct-concluido').innerText = `${pct.toFixed(1)}%`;
-            }
-        };
+/* ===== ESTADO ===== */
+let config = { orcamentoTotal:0, valorLiberado:0, valorContratado:0, nomeObra:"", responsaveis:"", orcamentosEtapa:{} };
+let gastos = [], pendencias = [], liberacoes = [];
+let tipoGrafico = "etapa";
+let chartPizza = null, chartLinha = null;
 
-        // Evento de Filtro
-        document.getElementById('filtroEtapa').addEventListener('change', atualizarDashboard);
+/* ===== HELPERS ===== */
+const moeda = v => (Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const moedaCurta = v => { v=Number(v)||0;
+  if (Math.abs(v)>=1000) return 'R$ '+(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+'k';
+  return moeda(v); };
+const hoje = () => new Date().toISOString().split('T')[0];
+const fmtData = s => { if(!s) return '—'; const [y,m,d]=s.split('-'); return `${d}/${m}/${y}`; };
+const $ = id => document.getElementById(id);
+const sumValor = arr => arr.reduce((a,c)=>a+(Number(c.valor)||0),0);
+function toast(msg){ const w=$("toast-wrap"); const t=document.createElement('div'); t.className='toast-msg'; t.textContent=msg;
+  w.appendChild(t); setTimeout(()=>t.remove(),2600); }
 
-        // Função para dar Baixa e Transformar em Gasto
-        window.confirmarPagamento = async (item) => {
-            if (confirm(`Confirmar pagamento de "${item.titulo}"?\nIsso vai criar um registro automático em GASTOS.`)) {
-                
-                // 1. Marca como pago
-                await updateDoc(doc(db, "pendencias", item.id), { status: 'pago' });
+/* preenche selects de etapa/categoria */
+function popularSelects(){
+  const optsEtapa = ETAPAS.map(e=>`<option value="${e.key}">${e.label}</option>`).join('');
+  $("gasto-etapa").innerHTML = optsEtapa;
+  $("futuro-etapa").innerHTML = optsEtapa;
+  $("gasto-categoria").innerHTML = CATEGORIAS.map(c=>`<option value="${c.key}">${c.label}</option>`).join('');
+  $("filtroEtapa").innerHTML = '<option value="todos">Todas as etapas</option>'+optsEtapa;
+  $("f-etapa").innerHTML = '<option value="todos">Todas etapas</option>'+optsEtapa;
+  $("f-categoria").innerHTML = '<option value="todos">Todas categorias</option>'+CATEGORIAS.map(c=>`<option value="${c.key}">${c.label}</option>`).join('');
+}
 
-                // 2. Cria o gasto automaticamente
-                await addDoc(collection(db, "gastos"), {
-                    descricao: item.titulo + " (Pago)",
-                    valor: item.valor,
-                    data: dataAtual(), // Data do pagamento é hoje
-                    etapa: 'preliminares', // Cai em genérico, usuário pode editar depois se quiser
-                    fornecedor: 'Via Financeiro',
-                    timestamp: new Date()
-                });
+/* ===== TEMA ===== */
+function aplicarTema(t){ document.documentElement.setAttribute('data-theme',t);
+  $("btn-theme").innerHTML = t==='dark' ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon-stars"></i>';
+  try{ localStorage.setItem('obra-tema',t);}catch(e){} }
+(function(){ let t='light'; try{ t=localStorage.getItem('obra-tema')||'light'; }catch(e){} aplicarTema(t); })();
+$("btn-theme").addEventListener('click',()=> aplicarTema(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'));
 
-                alert("Conta paga e registrada nos gastos!");
-            }
-        };
+/* ===== NAVEGAÇÃO ===== */
+document.querySelectorAll('.nav-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); $(b.dataset.tab).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+    if (b.dataset.tab==='tab-resumo') setTimeout(renderGraficos,80);
+  });
+});
 
-        // Função global para deletar (precisa estar no window por ser module)
-        window.deletarGasto = async (id) => {
-            if(confirm("Tem certeza que deseja apagar este gasto?")) {
-                await deleteDoc(doc(db, "gastos", id));
-            }
-        };
+/* ===== CONFIG (escuta tempo real) ===== */
+onSnapshot(doc(db,"config","geral"), snap=>{
+  const d = snap.exists()? snap.data() : {};
+  config.orcamentoTotal  = d.orcamentoTotal || 0;
+  config.valorLiberado   = d.valorLiberado || 0;
+  config.valorContratado = d.valorContratado || 0;
+  config.nomeObra        = d.nomeObra || "Obra L&I";
+  config.responsaveis    = d.responsaveis || "";
+  config.orcamentosEtapa = d.orcamentosEtapa || {};
+  // preenche modal
+  $("conf-nome").value = d.nomeObra || "";
+  $("conf-resp").value = d.responsaveis || "";
+  $("conf-total").value = d.orcamentoTotal || "";
+  $("conf-contratado").value = d.valorContratado || "";
+  $("conf-liberado").value = d.valorLiberado || "";
+  // header
+  $("hd-nome").textContent = config.nomeObra;
+  $("hd-sub").textContent = config.responsaveis || "Gestão financeira da obra";
+  renderConfigEtapas();
+  renderTudo();
+});
 
-    </script>
+$("form-config").addEventListener('submit', async e=>{
+  e.preventDefault();
+  const orcamentosEtapa = {};
+  ETAPAS.forEach(et=>{ const v=parseFloat($("ce-"+et.key)?.value); if(v>0) orcamentosEtapa[et.key]=v; });
+  await setDoc(doc(db,"config","geral"),{
+    nomeObra: $("conf-nome").value.trim() || "Obra L&I",
+    responsaveis: $("conf-resp").value.trim(),
+    orcamentoTotal: parseFloat($("conf-total").value)||0,
+    valorContratado: parseFloat($("conf-contratado").value)||0,
+    valorLiberado: parseFloat($("conf-liberado").value)||0,
+    orcamentosEtapa
+  });
+  bootstrap.Modal.getInstance($("modalConfig")).hide();
+  toast("Configurações salvas");
+});
+
+function renderConfigEtapas(){
+  $("conf-etapas").innerHTML = ETAPAS.map(et=>`
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <span class="stage-dot" style="width:30px;height:30px;font-size:.8rem;background:${et.color};"><i class="bi ${et.icon}"></i></span>
+      <span class="small flex-grow-1">${et.label}</span>
+      <input type="number" id="ce-${et.key}" class="form-control form-control-sm" style="max-width:120px;"
+        placeholder="0,00" value="${config.orcamentosEtapa[et.key]||''}">
+    </div>`).join('');
+  $("conf-liberado-hint").textContent = liberacoes.length
+    ? `Ignorado: ${liberacoes.length} liberação(ões) lançada(s) na aba Caixa estão sendo somadas.`
+    : "Usado só enquanto você não lançar liberações na aba Caixa.";
+}
+
+/* ===== GASTOS ===== */
+$("form-gasto").addEventListener('submit', async e=>{
+  e.preventDefault();
+  const btn=$("gasto-submit"); btn.disabled=true; btn.textContent="Salvando…";
+  const dados = {
+    descricao: $("gasto-desc").value.trim(),
+    valor: parseFloat($("gasto-valor").value),
+    data: $("gasto-data").value,
+    etapa: $("gasto-etapa").value,
+    categoria: $("gasto-categoria").value,
+    fornecedor: $("gasto-fornecedor").value.trim(),
+    formaPagamento: $("gasto-pagamento").value,
+    obs: $("gasto-obs").value.trim()
+  };
+  try{
+    const id=$("gasto-id").value;
+    if(id){ await updateDoc(doc(db,"gastos",id),dados); toast("Gasto atualizado"); }
+    else  { dados.timestamp=new Date(); await addDoc(collection(db,"gastos"),dados); toast("Gasto registrado"); }
+    fecharGasto();
+  }catch(err){ alert("Erro ao salvar: "+err.message); }
+  btn.disabled=false; btn.textContent="Salvar gasto";
+});
+
+function fecharGasto(){
+  $("form-gasto").reset(); $("gasto-id").value=""; $("gasto-data").value=hoje();
+  $("gasto-modal-titulo").textContent="Novo gasto"; $("gasto-submit").textContent="Salvar gasto";
+  const m=bootstrap.Modal.getInstance($("modalGasto")); if(m) m.hide();
+}
+$("modalGasto").addEventListener('show.bs.modal', e=>{ if(!$("gasto-id").value) $("gasto-data").value=hoje(); });
+
+window.editarGasto = id=>{
+  const g=gastos.find(x=>x.id===id); if(!g) return;
+  $("gasto-id").value=g.id; $("gasto-desc").value=g.descricao||"";
+  $("gasto-valor").value=g.valor||""; $("gasto-data").value=g.data||hoje();
+  $("gasto-etapa").value=g.etapa||"preliminares"; $("gasto-categoria").value=g.categoria||"outro";
+  $("gasto-fornecedor").value=g.fornecedor||""; $("gasto-pagamento").value=g.formaPagamento||"";
+  $("gasto-obs").value=g.obs||"";
+  $("gasto-modal-titulo").textContent="Editar gasto"; $("gasto-submit").textContent="Atualizar gasto";
+  new bootstrap.Modal($("modalGasto")).show();
+};
+window.deletarGasto = async id=>{ if(confirm("Apagar este gasto?")){ await deleteDoc(doc(db,"gastos",id)); toast("Gasto removido"); } };
+
+onSnapshot(query(collection(db,"gastos"),orderBy("data","desc")), snap=>{
+  gastos=[]; snap.forEach(d=>gastos.push({id:d.id,...d.data()})); renderTudo();
+});
+
+/* ===== PENDÊNCIAS / FINANCEIRO ===== */
+$("form-futuro").addEventListener('submit', async e=>{
+  e.preventDefault();
+  const dados={
+    titulo:$("futuro-titulo").value.trim(),
+    tipo:$("futuro-tipo").value,
+    valor:parseFloat($("futuro-valor").value),
+    vencimento:$("futuro-data").value,
+    etapa:$("futuro-etapa").value,
+    status:'aberto'
+  };
+  try{
+    const id=$("futuro-id").value;
+    if(id){ await updateDoc(doc(db,"pendencias",id),dados); toast("Conta atualizada"); }
+    else  { dados.timestamp=new Date(); await addDoc(collection(db,"pendencias"),dados); toast("Conta agendada"); }
+    $("form-futuro").reset(); $("futuro-id").value=""; $("futuro-data").value=hoje();
+    $("fut-modal-titulo").textContent="Agendar conta";
+    bootstrap.Modal.getInstance($("modalFuturo")).hide();
+  }catch(err){ alert("Erro: "+err.message); }
+});
+$("modalFuturo").addEventListener('show.bs.modal',()=>{ if(!$("futuro-id").value) $("futuro-data").value=hoje(); });
+
+window.editarPendencia = id=>{
+  const p=pendencias.find(x=>x.id===id); if(!p) return;
+  $("futuro-id").value=p.id; $("futuro-titulo").value=p.titulo||"";
+  $("futuro-tipo").value=p.tipo||"pendente"; $("futuro-valor").value=p.valor||"";
+  $("futuro-data").value=p.vencimento||hoje(); $("futuro-etapa").value=p.etapa||"preliminares";
+  $("fut-modal-titulo").textContent="Editar conta";
+  new bootstrap.Modal($("modalFuturo")).show();
+};
+window.deletarPendencia = async id=>{ if(confirm("Remover esta conta?")){ await deleteDoc(doc(db,"pendencias",id)); toast("Removida"); } };
+
+window.confirmarPagamento = async id=>{
+  const item=pendencias.find(x=>x.id===id); if(!item) return;
+  if(!confirm(`Confirmar pagamento de "${item.titulo}"?\nIsso cria um lançamento automático em GASTOS.`)) return;
+  await updateDoc(doc(db,"pendencias",item.id),{status:'pago'});
+  await addDoc(collection(db,"gastos"),{
+    descricao:item.titulo, valor:item.valor, data:hoje(),
+    etapa:item.etapa||'ferramentas', categoria:'outro',
+    fornecedor:'Via Financeiro', formaPagamento:'', obs:'Pagamento de conta agendada', timestamp:new Date()
+  });
+  toast("Conta paga e lançada nos gastos");
+};
+
+onSnapshot(query(collection(db,"pendencias"),orderBy("vencimento","asc")), snap=>{
+  pendencias=[]; snap.forEach(d=>pendencias.push({id:d.id,...d.data()})); renderTudo();
+});
+
+/* ===== LIBERAÇÕES (CAIXA) ===== */
+$("form-liberacao").addEventListener('submit', async e=>{
+  e.preventDefault();
+  try{
+    await addDoc(collection(db,"liberacoes"),{
+      descricao:$("lib-desc").value.trim()||"Liberação",
+      valor:parseFloat($("lib-valor").value),
+      data:$("lib-data").value, timestamp:new Date()
+    });
+    $("form-liberacao").reset(); $("lib-data").value=hoje();
+    bootstrap.Modal.getInstance($("modalLiberacao")).hide();
+    toast("Liberação registrada");
+  }catch(err){ alert("Erro: "+err.message); }
+});
+$("modalLiberacao").addEventListener('show.bs.modal',()=>$("lib-data").value=hoje());
+window.deletarLiberacao = async id=>{ if(confirm("Remover esta liberação?")){ await deleteDoc(doc(db,"liberacoes",id)); toast("Removida"); } };
+
+onSnapshot(query(collection(db,"liberacoes"),orderBy("data","asc")), snap=>{
+  liberacoes=[]; snap.forEach(d=>liberacoes.push({id:d.id,...d.data()})); renderTudo();
+});
+
+/* ===== CÁLCULOS GERAIS ===== */
+function getLiberado(){ return liberacoes.length ? sumValor(liberacoes) : config.valorLiberado; }
+function getContratado(){ return config.valorContratado>0 ? config.valorContratado : config.orcamentoTotal; }
+
+/* ===== RENDER PRINCIPAL ===== */
+function renderTudo(){
+  renderResumo();
+  renderLancamentos();
+  renderFinanceiro();
+  renderCaixa();
+  renderConfigEtapas();
+  if($("tab-resumo").classList.contains('active')) renderGraficos();
+}
+
+/* ---- RESUMO ---- */
+function renderResumo(){
+  const filtro=$("filtroEtapa").value;
+  const gFiltrados = filtro==='todos'?gastos:gastos.filter(g=>g.etapa===filtro);
+  const totalGasto=sumValor(gFiltrados);
+  const orc=config.orcamentoTotal, liberado=getLiberado();
+  const emCaixa=liberado-sumValor(gastos);
+  const aLiberar=Math.max(getContratado()-liberado,0);
+
+  $("k-orcamento").textContent=moeda(orc);
+  $("k-orcamento-foot").textContent = filtro==='todos'?"Custo previsto da obra":`Etapa: ${etapaInfo(filtro).label}`;
+  $("k-gasto").textContent=moeda(totalGasto);
+  $("k-gasto-foot").textContent = orc>0?`${((sumValor(gastos)/orc)*100).toFixed(1)}% do orçamento total`:"—";
+  $("k-caixa").textContent=moeda(emCaixa);
+  $("k-caixa").className="value num "+(emCaixa<0?"c-red":"c-green");
+  $("k-caixa-foot").textContent= emCaixa<0?"Atenção: gasto acima do liberado":"Liberado − gasto total";
+  $("k-liberar").textContent=moeda(aLiberar);
+
+  // barra físico x financeiro
+  const base=Math.max(orc,getContratado(),liberado,sumValor(gastos),1);
+  const totG=sumValor(gastos);
+  $("cx-lib").textContent=moeda(liberado);
+  $("cx-gasto").textContent=moeda(totG);
+  $("cx-lib-bar").style.width=Math.min(liberado/base*100,100)+"%";
+  $("cx-gasto-bar").style.width=Math.min(totG/base*100,100)+"%";
+  $("cx-gasto-bar").className="caixa-fill "+(totG>liberado?"fill-red":"fill-amber");
+  $("cx-msg").innerHTML = totG>liberado
+    ? `<i class="bi bi-exclamation-triangle-fill c-red"></i> Você já gastou <b>${moeda(totG-liberado)}</b> além do liberado — provavelmente com recursos próprios.`
+    : `<i class="bi bi-check-circle-fill c-green"></i> Sobra <b>${moeda(liberado-totG)}</b> do que a Caixa já liberou.`;
+
+  renderPendencias($("lista-pendencias-resumo"), true);
+}
+$("filtroEtapa").addEventListener('change',()=>{ renderResumo(); renderGraficos(); });
+
+/* ---- GRÁFICOS ---- */
+document.querySelectorAll('#seg-grafico button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#seg-grafico button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); tipoGrafico=b.dataset.g; renderGraficos();
+}));
+
+function renderGraficos(){
+  if(typeof Chart==='undefined') return;
+  const css=getComputedStyle(document.documentElement);
+  const ink=css.getPropertyValue('--ink').trim(), muted=css.getPropertyValue('--muted').trim();
+
+  // Pizza
+  let labels,valores,cores;
+  if(tipoGrafico==='etapa'){
+    const dados=ETAPAS.map(e=>({l:e.label,c:e.color,v:sumValor(gastos.filter(g=>g.etapa===e.key))})).filter(x=>x.v>0);
+    labels=dados.map(d=>d.l); valores=dados.map(d=>d.v); cores=dados.map(d=>d.c);
+  }else{
+    const dados=CATEGORIAS.map(c=>({l:c.label,c:c.color,v:sumValor(gastos.filter(g=>(g.categoria||'outro')===c.key))})).filter(x=>x.v>0);
+    labels=dados.map(d=>d.l); valores=dados.map(d=>d.v); cores=dados.map(d=>d.c);
+  }
+  if(chartPizza) chartPizza.destroy();
+  const totalP=valores.reduce((a,b)=>a+b,0);
+  if(totalP>0){
+    chartPizza=new Chart($("chartPizza"),{type:'doughnut',
+      data:{labels,datasets:[{data:valores,backgroundColor:cores,borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'62%',
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${moeda(c.raw)} (${(c.raw/totalP*100).toFixed(0)}%)`}}}}});
+    $("legendaPizza").innerHTML=labels.map((l,i)=>`<span><i style="background:${cores[i]}"></i>${l} · <b style="color:${ink}">${(valores[i]/totalP*100).toFixed(0)}%</b></span>`).join('');
+  }else{ $("legendaPizza").innerHTML='<span class="text-muted2">Sem gastos para exibir.</span>'; }
+
+  // Linha acumulada
+  const ordenados=[...gastos].filter(g=>g.data).sort((a,b)=>a.data.localeCompare(b.data));
+  let acc=0; const pontos={};
+  ordenados.forEach(g=>{ acc+=Number(g.valor)||0; pontos[g.data]=acc; });
+  const dlabels=Object.keys(pontos), dvalores=Object.values(pontos);
+  if(chartLinha) chartLinha.destroy();
+  if(dlabels.length){
+    chartLinha=new Chart($("chartLinha"),{type:'line',
+      data:{labels:dlabels.map(fmtData),datasets:[{data:dvalores,borderColor:'#1aa05a',
+        backgroundColor:'rgba(26,160,90,.12)',fill:true,tension:.3,borderWidth:2,pointRadius:2,pointBackgroundColor:'#1aa05a'}]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+moeda(c.raw)}}},
+        scales:{x:{ticks:{color:muted,maxTicksLimit:5,font:{size:10}},grid:{display:false}},
+                y:{ticks:{color:muted,font:{size:10},callback:v=>moedaCurta(v)},grid:{color:css.getPropertyValue('--line').trim()}}}}});
+  }
+}
+
+/* ---- PENDÊNCIAS (lista reutilizável) ---- */
+function renderPendencias(container, comAcoes){
+  const abertas=pendencias.filter(p=>p.status==='aberto');
+  if(!abertas.length){ container.innerHTML='<div class="empty"><i class="bi bi-check2-circle"></i>Tudo em dia! Nenhuma conta em aberto.</div>'; return; }
+  const hojeStr=hoje();
+  container.innerHTML=abertas.map(p=>{
+    const vencida = p.tipo==='pendente' && p.vencimento < hojeStr;
+    const cls = p.tipo==='negociacao'?'nego':(vencida?'vencida':'');
+    const sub = p.tipo==='negociacao'?`<i class="bi bi-chat-square-text"></i> Negociação`
+              : vencida?`<span class="c-red"><i class="bi bi-exclamation-circle"></i> Venceu ${fmtData(p.vencimento)}</span>`
+              : `<i class="bi bi-calendar-event"></i> Vence ${fmtData(p.vencimento)}`;
+    return `<div class="row-item pend ${cls}">
+      <div class="flex-grow-1">
+        <div class="title">${p.titulo}</div>
+        <div class="meta">${sub} · <b>${moeda(p.valor)}</b></div>
+      </div>
+      <button class="btn-pay" onclick="confirmarPagamento('${p.id}')" title="Dar baixa"><i class="bi bi-check-lg"></i></button>
+      ${comAcoes?'':`<button class="icon-btn" onclick="editarPendencia('${p.id}')"><i class="bi bi-pencil"></i></button>
+      <button class="icon-btn del" onclick="deletarPendencia('${p.id}')"><i class="bi bi-trash"></i></button>`}
+    </div>`;
+  }).join('');
+}
+
+/* ---- LANÇAMENTOS ---- */
+['f-busca','f-etapa','f-categoria','f-ordem'].forEach(id=>$(id).addEventListener('input',renderLancamentos));
+function renderLancamentos(){
+  const busca=$("f-busca").value.toLowerCase().trim();
+  const fe=$("f-etapa").value, fc=$("f-categoria").value, ordem=$("f-ordem").value;
+  let lista=gastos.filter(g=>{
+    if(fe!=='todos'&&g.etapa!==fe) return false;
+    if(fc!=='todos'&&(g.categoria||'outro')!==fc) return false;
+    if(busca){ const t=((g.descricao||'')+' '+(g.fornecedor||'')).toLowerCase(); if(!t.includes(busca)) return false; }
+    return true;
+  });
+  lista.sort((a,b)=>{
+    if(ordem==='data-asc') return (a.data||'').localeCompare(b.data||'');
+    if(ordem==='valor-desc') return (b.valor||0)-(a.valor||0);
+    if(ordem==='valor-asc') return (a.valor||0)-(b.valor||0);
+    return (b.data||'').localeCompare(a.data||'');
+  });
+  $("f-count").textContent=lista.length;
+  $("f-total").textContent=moeda(sumValor(lista));
+  const div=$("lista-gastos");
+  if(!lista.length){ div.innerHTML='<div class="empty"><i class="bi bi-inbox"></i>Nenhum lançamento encontrado.</div>'; return; }
+  div.innerHTML=lista.map(g=>{
+    const ei=etapaInfo(g.etapa), ci=catInfo(g.categoria||'outro');
+    return `<div class="row-item">
+      <span class="stage-dot" style="background:${ei.color}"><i class="bi ${ei.icon}"></i></span>
+      <div class="flex-grow-1" onclick="editarGasto('${g.id}')" style="cursor:pointer;">
+        <div class="title">${g.descricao||'—'}</div>
+        <div class="meta">${g.fornecedor?g.fornecedor+' · ':''}${fmtData(g.data)}${g.formaPagamento?' · '+g.formaPagamento:''}</div>
+        <div class="mt-1 d-flex gap-1 flex-wrap">
+          <span class="chip" style="color:${ei.color}"><i class="bi ${ei.icon}"></i>${ei.label}</span>
+          <span class="chip" style="color:${ci.color}">${ci.label}</span>
+        </div>
+      </div>
+      <div class="text-end">
+        <div class="amount c-red">${moeda(g.valor)}</div>
+        <button class="icon-btn del mt-1" onclick="deletarGasto('${g.id}')"><i class="bi bi-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---- FINANCEIRO ---- */
+function renderFinanceiro(){
+  const abertasPag=pendencias.filter(p=>p.status==='aberto'&&p.tipo==='pendente');
+  const abertasNeg=pendencias.filter(p=>p.status==='aberto'&&p.tipo==='negociacao');
+  $("k-pagar").textContent=moeda(sumValor(abertasPag));
+  $("k-pagar-foot").textContent=`${abertasPag.length} em aberto`;
+  $("k-nego").textContent=moeda(sumValor(abertasNeg));
+  $("k-nego-foot").textContent=`${abertasNeg.length} orçamento(s)`;
+
+  // orçado x gasto por etapa
+  const temOrcamento=Object.keys(config.orcamentosEtapa).length>0;
+  const bl=$("budget-list");
+  if(!temOrcamento){
+    bl.innerHTML='<div class="empty"><i class="bi bi-sliders"></i>Defina o orçamento de cada etapa nas configurações para acompanhar aqui.</div>';
+  }else{
+    bl.innerHTML=ETAPAS.filter(e=>config.orcamentosEtapa[e.key]>0).map(e=>{
+      const orc=config.orcamentosEtapa[e.key];
+      const gasto=sumValor(gastos.filter(g=>g.etapa===e.key));
+      const pct=Math.min(gasto/orc*100,100);
+      const estouro=gasto>orc;
+      return `<div class="budget-row">
+        <span class="stage-dot" style="width:30px;height:30px;font-size:.8rem;background:${e.color}"><i class="bi ${e.icon}"></i></span>
+        <div class="flex-grow-1">
+          <div class="d-flex justify-content-between"><span class="small fw-semibold">${e.label}</span>
+            <span class="small num ${estouro?'c-red':'text-muted2'}">${moeda(gasto)} / ${moedaCurta(orc)}</span></div>
+          <div class="mini-bar"><i style="width:${pct}%;background:${estouro?'var(--red)':e.color}"></i></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  renderPendencias($("lista-financeiro-completa"), false);
+}
+
+/* ---- CAIXA ---- */
+function renderCaixa(){
+  const contratado=getContratado(), liberado=getLiberado();
+  $("cx-contratado").textContent=moeda(contratado);
+  $("cx-liberado-k").textContent=moeda(liberado);
+  const pct=contratado>0?Math.min(liberado/contratado*100,100):0;
+  $("cx-liberado-foot").textContent=`${pct.toFixed(1)}% do contratado`;
+  $("cx-pct").textContent=`${pct.toFixed(1)}%`;
+  $("cx-prog").style.width=pct+"%";
+
+  const div=$("lista-liberacoes");
+  if(!liberacoes.length){
+    div.innerHTML=`<div class="empty"><i class="bi bi-bank"></i>Nenhuma liberação registrada.<br>
+      <span class="small">Hoje o app usa o valor liberado manual: <b>${moeda(config.valorLiberado)}</b></span></div>`;
+    return;
+  }
+  const ordenadas=[...liberacoes].sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  div.innerHTML=ordenadas.map((l,i)=>`
+    <div class="row-item">
+      <span class="stage-dot bg-green-s" style="background:var(--green-soft);color:var(--green)"><i class="bi bi-unlock"></i></span>
+      <div class="flex-grow-1">
+        <div class="title">${l.descricao||'Liberação'}</div>
+        <div class="meta"><i class="bi bi-calendar-event"></i> ${fmtData(l.data)}</div>
+      </div>
+      <div class="text-end">
+        <div class="amount c-green">${moeda(l.valor)}</div>
+        <button class="icon-btn del mt-1" onclick="deletarLiberacao('${l.id}')"><i class="bi bi-trash"></i></button>
+      </div>
+    </div>`).join('');
+}
+
+/* ===== EXPORTAR CSV ===== */
+$("btn-csv").addEventListener('click',()=>{
+  if(!gastos.length){ toast("Nenhum gasto para exportar"); return; }
+  const head=["Data","Descrição","Valor","Etapa","Categoria","Fornecedor","Pagamento","Observação"];
+  const linhas=gastos.map(g=>[
+    g.data||"", g.descricao||"", String(g.valor||0).replace('.',','),
+    etapaInfo(g.etapa).label, catInfo(g.categoria||'outro').label,
+    g.fornecedor||"", g.formaPagamento||"", g.obs||""
+  ].map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';'));
+  const csv="\uFEFF"+[head.join(';'),...linhas].join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`gastos-obra-${hoje()}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  toast("CSV exportado");
+});
+
+/* ===== INIT ===== */
+popularSelects();
+$("gasto-data").value=hoje(); $("futuro-data").value=hoje(); $("lib-data").value=hoje();
+</script>
 </body>
 </html>
